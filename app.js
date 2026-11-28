@@ -70,6 +70,7 @@
       B: { name: "קבוצה ב'", pos: 0, correctCount: 0 }
     },
     usedQuestionIds: new Set(),
+    lastQuestionIdByLevel: { green: null, yellow: null, red: null },
     currentQuestion: null,
     nodes: [] // רשימת הקואורדינטות (x%, y%) של כל צעד על השביל
   };
@@ -96,6 +97,7 @@
     turnBanner: document.getElementById("turnBanner"),
     turnTeamName: document.getElementById("turnTeamName"),
     remainingTotal: document.getElementById("remainingTotal"),
+    totalQuestionsCount: document.getElementById("totalQuestionsCount"),
     soundToggleBtn: document.getElementById("soundToggleBtn"),
     soundIcon: document.getElementById("soundIcon"),
     teacherToolsBtn: document.getElementById("teacherToolsBtn"),
@@ -465,10 +467,15 @@
     const rLeft = getUnusedByLevel("red").length;
     const totalLeft = gLeft + yLeft + rLeft;
 
+    const formatCount = (n) => (n === 1 ? "שאלה 1" : `${n} שאלות`);
+
     dom.remainingTotal.textContent = totalLeft;
-    dom.countGreen.textContent = gLeft > 0 ? `${gLeft} שאלות` : "רענן מאגר ↻";
-    dom.countYellow.textContent = yLeft > 0 ? `${yLeft} שאלות` : "רענן מאגר ↻";
-    dom.countRed.textContent = rLeft > 0 ? `${rLeft} שאלות` : "רענן מאגר ↻";
+    if (dom.totalQuestionsCount) {
+      dom.totalQuestionsCount.textContent = QUESTIONS_BANK.length;
+    }
+    dom.countGreen.textContent = gLeft > 0 ? formatCount(gLeft) : "רענן מאגר ↻";
+    dom.countYellow.textContent = yLeft > 0 ? formatCount(yLeft) : "רענן מאגר ↻";
+    dom.countRed.textContent = rLeft > 0 ? formatCount(rLeft) : "רענן מאגר ↻";
 
     // כלי ניהול למורה
     dom.manualPosA.textContent = teamA.pos;
@@ -506,10 +513,16 @@
         state.usedQuestionIds.delete(q.id);
       });
       pool = getUnusedByLevel(level);
-      showToast(`מאגר השאלות (${DIFFICULTIES[level].shortLabel}) רוענן!`);
+      showToast(`מאגר השאלות (${DIFFICULTIES[level].shortLabel}) אופס ורוענן!`);
     }
 
-    const nextQ = pool[0];
+    // שליפה אקראית ללא כפילויות (ומניעת חזרה מיידית על אותה שאלה לאחר איפוס)
+    const lastId = state.lastQuestionIdByLevel[level];
+    const candidates =
+      pool.length > 1 && lastId ? pool.filter((q) => q.id !== lastId) : pool;
+    const nextQ = candidates[Math.floor(Math.random() * candidates.length)];
+    state.lastQuestionIdByLevel[level] = nextQ.id;
+
     openQuestionModal(nextQ);
   }
 
@@ -526,18 +539,27 @@
     dom.qLevelBadge.textContent = `${diff.label} • ${diff.stepText}`;
     dom.qLevelBadge.className = `q-level-badge level-${question.level}`;
 
-    dom.qTopicBadge.textContent = question.topic;
+    dom.qTopicBadge.textContent = question.topic || "";
+    dom.qTopicBadge.hidden = !question.topic;
     dom.qText.textContent = question.question;
 
     // איפוס רמז ותשובה
     dom.hintBox.hidden = true;
     dom.hintToggleBtn.classList.remove("active");
-    dom.hintContent.innerHTML = question.hint;
+    dom.hintContent.textContent = question.hint;
 
     dom.answerBox.hidden = true;
     dom.answerToggleBtn.classList.remove("active");
     dom.answerToggleText.textContent = "הצג תשובה מלאה למורה";
-    dom.answerContent.innerHTML = question.answer.map((line) => `<li>${line}</li>`).join("");
+    dom.answerContent.innerHTML = "";
+    const answerLines = Array.isArray(question.answer)
+      ? question.answer
+      : [question.answer];
+    answerLines.forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      dom.answerContent.appendChild(li);
+    });
 
     const stepWord = diff.steps === 1 ? "צעד אחד" : `${diff.steps} צעדים`;
     dom.correctAdvanceText.textContent = `ענו נכון – קדם את ${team.name} (+${stepWord})`;
@@ -650,11 +672,22 @@
       const item = document.createElement("button");
       item.type = "button";
       item.className = `picker-item ${used ? "used" : ""}`;
-      item.innerHTML = `
-        <span class="picker-tag ${q.level}">${diff.shortLabel} (${diff.stepText})</span>
-        <span class="picker-title">${index + 1}. ${q.topic}: ${q.question}</span>
-        <span class="picker-status">${used ? "נשאלה ✓" : "פנויה"}</span>
-      `;
+
+      const tag = document.createElement("span");
+      tag.className = `picker-tag ${q.level}`;
+      tag.textContent = `${diff.shortLabel} (${diff.stepText})`;
+
+      const title = document.createElement("span");
+      title.className = "picker-title";
+      title.textContent = q.topic
+        ? `${index + 1}. ${q.topic}: ${q.question}`
+        : `${index + 1}. ${q.question}`;
+
+      const status = document.createElement("span");
+      status.className = "picker-status";
+      status.textContent = used ? "נשאלה ✓" : "פנויה";
+
+      item.append(tag, title, status);
       item.addEventListener("click", () => {
         dom.teacherModal.hidden = true;
         openQuestionModal(q);
@@ -717,6 +750,7 @@
     state.teams.B.pos = 0;
     state.teams.B.correctCount = 0;
     state.usedQuestionIds.clear();
+    state.lastQuestionIdByLevel = { green: null, yellow: null, red: null };
     state.currentQuestion = null;
 
     dom.victoryOverlay.hidden = true;
@@ -928,9 +962,10 @@
 
     dom.resetQuestionsBtn.addEventListener("click", () => {
       state.usedQuestionIds.clear();
+      state.lastQuestionIdByLevel = { green: null, yellow: null, red: null };
       renderQuestionPicker();
       updateUI();
-      showToast("כל 15 השאלות אופסו וזמינות שוב!");
+      showToast(`כל ${QUESTIONS_BANK.length} השאלות אופסו וזמינות שוב!`);
     });
 
     dom.resetGameBtn.addEventListener("click", resetGame);
