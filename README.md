@@ -10,11 +10,12 @@ Link: https://yasmin-avraham.github.io/the-peddler-and-the-mistress-learning-gam
 
 ## Features
 
-- **Interactive Forest Trail Map (RTL):** An atmospheric night-forest SVG map with 4 story stations (0 to 3 points to win) moving right-to-left:
-  1. **Opening, Barn & Tool Shed** – Station 1 (Start, 0 pts)
-  2. **The Feast & Turning Point** – Station 2 (+1 pt)
-  3. **Shema Prayer & Ending** – Station 3 (+2 pts)
-  4. **Victory – Escaped to Freedom!** – Station 4 (+3 pts)
+- **Interactive Forest Trail Map (RTL):** An atmospheric night-forest SVG map with 5 story stations (0 to 4 points to win) moving right-to-left:
+  1. **Exposition, Barn & Tool Shed** – Station 1 (Start, 0 pts)
+  2. **The Feast & Comforts** – Station 2 (+1 pt)
+  3. **The Turning Point (Dreams)** – Station 3 (+2 pts)
+  4. **Shema Prayer & Salvation** – Station 4 (+3 pts)
+  5. **Victory – Escaped to Freedom!** – Station 5 (+4 pts)
 - **Two-Team Race:** Two teams (Team A and Team B) compete along the trail with animated hopping tokens, progress bars, and turn indicators.
 - **2 Calm Difficulty Levels (18 Questions Total):**
   - 🟢 **Basic – Sheet Retrieval (+1 point):** 9 direct recall questions from the story and summary sheet (`easy`).
@@ -25,7 +26,7 @@ Link: https://yasmin-avraham.github.io/the-peddler-and-the-mistress-learning-gam
   - Manually adjust team points (`+1` / `-1`).
   - Pick any specific question directly by topic or reset the question bank.
   - Start a new game at any time.
-- **Synthesized Audio & Celebration:** Built-in Web Audio API sound effects (with a mute toggle) and a Canvas confetti victory screen when a team reaches Station 4 (3 points).
+- **Synthesized Audio & Celebration:** Built-in Web Audio API sound effects (with a mute toggle) and a Canvas confetti victory screen when a team reaches Station 5 (4 points).
 - **Zero Build Setup:** Pure HTML, CSS, and vanilla JavaScript — runs directly in any modern browser.
 
 ---

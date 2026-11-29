@@ -342,7 +342,7 @@ input {
   pointer-events: none;
 }
 
-/* 4 התחנות הראשיות */
+/* 5 התחנות הראשיות */
 .station-node {
   position: absolute;
   width: clamp(68px, 6.2vw, 88px);
@@ -428,8 +428,8 @@ input {
   border-radius: 13px;
   padding: 6px 13px;
   text-align: center;
-  min-width: 170px;
-  max-width: 245px;
+  min-width: 156px;
+  max-width: 215px;
   width: max-content;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(4px);
@@ -1403,7 +1403,7 @@ input {
 }
 
 /* ============================================================================
-   אפקט ניצחון חגיגי (תחנה 4 – 3 נקודות)
+   אפקט ניצחון חגיגי (תחנה 5 – 4 נקודות)
    ============================================================================ */
 .victory-overlay {
   position: fixed;
