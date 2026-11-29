@@ -50,7 +50,7 @@
       <div class="top-actions">
         <div class="bank-pill" id="bankCounter" title="שאלות פנויות במאגר">
           <span class="bank-pill-icon">📜</span>
-          <span>שאלות: <strong id="remainingTotal">36</strong>/<span id="totalQuestionsCount">36</span></span>
+          <span>שאלות: <strong id="remainingTotal">18</strong>/<span id="totalQuestionsCount">18</span></span>
         </div>
         <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="הפעלה או השתקת צלילים" title="צלילים">
           <span id="soundIcon">🔊</span>
@@ -133,16 +133,13 @@
             <rect x="65" y="6" width="9" height="20" fill="#050d17" />
           </g>
 
-          <!-- שביל היער המוזהב (מימין לשמאל: תחנה 1 -> תחנה 5) -->
+          <!-- שביל היער המוזהב (מימין לשמאל: תחנה 1 -> תחנה 4) -->
           <path id="trailShadow" d="" fill="none" stroke="rgba(4, 10, 14, 0.75)" stroke-width="26" stroke-linecap="round" />
           <path id="trailBase" d="" fill="none" stroke="rgba(230, 184, 92, 0.25)" stroke-width="12" stroke-linecap="round" />
           <path id="trailDash" d="" fill="none" stroke="url(#trailGold)" stroke-width="5" stroke-dasharray="12 10" stroke-linecap="round" filter="url(#softGlow)" />
         </svg>
 
-        <!-- שכבת אבני דרך (Stepping Stones) -->
-        <div class="waypoints-layer" id="waypointsLayer"></div>
-
-        <!-- שכבת 5 התחנות -->
+        <!-- שכבת 4 התחנות -->
         <div class="stations-layer" id="stationsLayer"></div>
 
         <!-- שכבת סמני הקבוצות -->
@@ -164,20 +161,20 @@
           </div>
         </div>
 
-        <!-- תצוגת פופאפ קטנה של "+X צעדים!" בעת התקדמות -->
+        <!-- תצוגת פופאפ קטנה של "+X נקודות!" בעת התקדמות -->
         <div class="step-toast" id="stepToast" aria-live="polite"></div>
 
         <!-- סרגל תיאור תחנה (מוצג בעת לחיצה על תחנה) -->
         <div class="station-info-bar" id="stationInfoBar" aria-live="polite">
           <span class="station-info-badge" id="stationInfoBadge">תחנה 1</span>
-          <strong id="stationInfoTitle">הסערה ביער</strong>
+          <strong id="stationInfoTitle">הפתיחה, הרפת ומחסן הכלים</strong>
           <span class="station-info-sep">•</span>
-          <span id="stationInfoDesc">יוסף הרוכל מגיע לבית הבודד ביער בליל סערה.</span>
+          <span id="stationInfoDesc">יוסף הרוכל מגיע לבית ביער בליל סערה, מוכר סכין ציידים ולן ברפת ובחדר הכלים הישנים.</span>
         </div>
       </div>
     </main>
 
-    <!-- לוח שליטה תחתון למורה: 2 קבוצות + 3 כפתורי רמות קושי -->
+    <!-- לוח שליטה תחתון למורה: 2 קבוצות + 2 כפתורי רמות קושי -->
     <section class="control-dock" aria-label="לוח שליטה למורה">
       <!-- כרטיס קבוצה א' -->
       <div class="team-card team-card-a active" id="teamCardA" role="button" tabindex="0" title="לחצו כדי להעביר את התור לקבוצה א'">
@@ -187,43 +184,34 @@
             <h2 class="team-name" id="nameTeamA">קבוצה א'</h2>
             <span class="team-turn-pill" id="pillTeamA">תורם עכשיו!</span>
           </div>
-          <div class="team-step-badge" id="stepBadgeA">0 / 12</div>
+          <div class="team-step-badge" id="stepBadgeA">0 / 3</div>
         </div>
-        <div class="team-station-label" id="stationLabelA">תחנה 1: הסערה ביער</div>
+        <div class="team-station-label" id="stationLabelA">תחנה 1: הפתיחה, הרפת ומחסן הכלים</div>
         <div class="progress-track">
           <div class="progress-fill fill-a" id="progressA" style="width: 0%"></div>
         </div>
       </div>
 
-      <!-- 3 כפתורי רמות קושי צבעוניים ובולטים -->
+      <!-- 2 כפתורי רמות קושי רגועים ובולטים (ירוק וכחול) -->
       <div class="difficulty-panel">
         <div class="difficulty-heading">בחירת רמת שאלה לתלמיד שעונה:</div>
         <div class="difficulty-buttons">
           <button type="button" class="diff-btn diff-green" data-level="green" id="btnGreen">
             <span class="diff-top">
-              <span class="diff-steps">+1 צעד</span>
-              <span class="diff-count" id="countGreen">12 שאלות</span>
+              <span class="diff-steps">+1 נקודה</span>
+              <span class="diff-count" id="countGreen">9 שאלות</span>
             </span>
-            <span class="diff-title">בסיס – שליפה מהדף</span>
+            <span class="diff-title">שליפה מהדף – בסיס</span>
             <span class="diff-sub">שאלה ישירה מהסיפור ומדף הסיכום</span>
           </button>
 
-          <button type="button" class="diff-btn diff-yellow" data-level="yellow" id="btnYellow">
+          <button type="button" class="diff-btn diff-blue" data-level="blue" id="btnBlue">
             <span class="diff-top">
-              <span class="diff-steps">+2 צעדים</span>
-              <span class="diff-count" id="countYellow">12 שאלות</span>
+              <span class="diff-steps">+2 נקודות</span>
+              <span class="diff-count" id="countBlue">9 שאלות</span>
             </span>
-            <span class="diff-title">ביניים – הבנה ומוטיבים</span>
-            <span class="diff-sub">קשרים, סמלים, ח.ז.ר ואלגוריה</span>
-          </button>
-
-          <button type="button" class="diff-btn diff-red" data-level="red" id="btnRed">
-            <span class="diff-top">
-              <span class="diff-steps">+3 צעדים</span>
-              <span class="diff-count" id="countRed">12 שאלות</span>
-            </span>
-            <span class="diff-title">אתגר בגרות – ניסוח תשובה</span>
-            <span class="diff-sub">דוגמה מהסיפור + הסבר משמעות</span>
+            <span class="diff-title">אתגר בגרות – מוטיבים ומשמעות</span>
+            <span class="diff-sub">מוטיבים, אלגוריה ומשמעות הסיפור</span>
           </button>
         </div>
       </div>
@@ -236,9 +224,9 @@
             <h2 class="team-name" id="nameTeamB">קבוצה ב'</h2>
             <span class="team-turn-pill" id="pillTeamB">ממתינים לתור</span>
           </div>
-          <div class="team-step-badge" id="stepBadgeB">0 / 12</div>
+          <div class="team-step-badge" id="stepBadgeB">0 / 3</div>
         </div>
-        <div class="team-station-label" id="stationLabelB">תחנה 1: הסערה ביער</div>
+        <div class="team-station-label" id="stationLabelB">תחנה 1: הפתיחה, הרפת ומחסן הכלים</div>
         <div class="progress-track">
           <div class="progress-fill fill-b" id="progressB" style="width: 0%"></div>
         </div>
@@ -256,7 +244,7 @@
       <div class="q-header">
         <div class="q-badges">
           <span class="q-team-badge" id="qTeamBadge">עונה עכשיו: קבוצה א'</span>
-          <span class="q-level-badge" id="qLevelBadge">בסיס – שליפה מהדף • +1 צעד</span>
+          <span class="q-level-badge" id="qLevelBadge">שליפה מהדף – בסיס • +1 נקודה</span>
           <span class="q-topic-badge" id="qTopicBadge">אקספוזיציה</span>
         </div>
         <button type="button" class="q-close-btn" id="qCloseBtn" title="ביטול והחזרת השאלה למאגר (Esc)" aria-label="סגור שאלה">✕</button>
@@ -293,7 +281,7 @@
       <div class="q-footer">
         <button type="button" class="action-btn btn-correct" id="correctAdvanceBtn">
           <span>✅</span>
-          <span id="correctAdvanceText">ענו נכון – קדם קבוצה (+1 צעד)</span>
+          <span id="correctAdvanceText">ענו נכון – קדם קבוצה (+1 נקודה)</span>
         </button>
         <button type="button" class="action-btn btn-skip" id="continueNoAdvanceBtn">
           <span>➡️</span>
@@ -316,45 +304,30 @@
       <div class="teacher-body">
         <!-- שמות קבוצות והזזה ידנית -->
         <div class="teacher-section">
-          <h3>שמות הקבוצות ותיקון צעדים ידני</h3>
+          <h3>שמות הקבוצות ותיקון נקודות ידני (0–3 נקודות)</h3>
           <div class="teacher-teams-grid">
             <div class="teacher-team-row">
               <span class="mini-dot dot-a"></span>
               <input type="text" id="inputNameA" value="קבוצה א'" maxlength="20" aria-label="שם קבוצה א'" />
               <div class="manual-step-controls">
-                <button type="button" class="mini-btn" id="decA" title="הורד צעד">−1</button>
+                <button type="button" class="mini-btn" id="decA" title="הורד נקודה">−1</button>
                 <span class="manual-pos" id="manualPosA">0</span>
-                <button type="button" class="mini-btn" id="incA" title="הוסף צעד">+1</button>
+                <button type="button" class="mini-btn" id="incA" title="הוסף נקודה">+1</button>
               </div>
             </div>
             <div class="teacher-team-row">
               <span class="mini-dot dot-b"></span>
               <input type="text" id="inputNameB" value="קבוצה ב'" maxlength="20" aria-label="שם קבוצה ב'" />
               <div class="manual-step-controls">
-                <button type="button" class="mini-btn" id="decB" title="הורד צעד">−1</button>
+                <button type="button" class="mini-btn" id="decB" title="הורד נקודה">−1</button>
                 <span class="manual-pos" id="manualPosB">0</span>
-                <button type="button" class="mini-btn" id="incB" title="הוסף צעד">+1</button>
+                <button type="button" class="mini-btn" id="incB" title="הוסף נקודה">+1</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- אורך המסלול -->
-        <div class="teacher-section">
-          <h3>אורך המסלול עד תחנה 5</h3>
-          <div class="mode-toggle-row">
-            <button type="button" class="mode-btn active" id="modeFullBtn">
-              <strong>מסלול מלא (12 צעדים – מומלץ)</strong>
-              <span>אבני דרך בין 5 התחנות • מתאים לשיעור שלם</span>
-            </button>
-            <button type="button" class="mode-btn" id="modeShortBtn">
-              <strong>מסלול מהיר (5 תחנות – 4 צעדים)</strong>
-              <span>כל צעד מקדם תחנה שלמה • למשחק קצר</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- בחירה ישירה ממאגר 36 השאלות -->
+        <!-- בחירה ישירה ממאגר 18 השאלות -->
         <div class="teacher-section">
           <div class="section-row-between">
             <h3>מאגר השאלות (בחירה ישירה לפי נושא)</h3>
@@ -379,9 +352,9 @@
     <canvas id="confettiCanvas" aria-hidden="true"></canvas>
     <div class="victory-card">
       <div class="victory-crown" aria-hidden="true">🏆✨</div>
-      <div class="victory-kicker">הגעתם לתחנה 5 – קריאת שמע והבריחה!</div>
+      <div class="victory-kicker">הגעתם לתחנה 4 – ניצחון – יצאתם לחופשי!</div>
       <h2 class="victory-title" id="victoryTitle">קבוצה א' ברחה מהיער של הלני!</h2>
-      <p class="victory-quote">"קריאת שמע הצילה את יוסף — והידע שלכם הציל אתכם!"</p>
+      <p class="victory-quote">"כל הכבוד! פיצחתם את הסיפור והשלמתם את המסלול!"</p>
 
       <div class="victory-summary" id="victorySummary"></div>
 

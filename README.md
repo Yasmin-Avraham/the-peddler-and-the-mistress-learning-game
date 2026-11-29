@@ -10,25 +10,22 @@ Link: https://yasmin-avraham.github.io/the-peddler-and-the-mistress-learning-gam
 
 ## Features
 
-- **Interactive Forest Trail Map (RTL):** An atmospheric night-forest SVG map with 5 key story stations moving right-to-left:
-  1. **The Storm in the Forest** – Exposition
-  2. **The Shed & the Hunting Knife** – Foreshadowing
-  3. **Feasts of Meat and Wine** – Food Motif & Assimilation
-  4. **The Clues and the Danger** – Realization & Suspense
-  5. **Shema Prayer & the Escape** – Climax & Salvation
+- **Interactive Forest Trail Map (RTL):** An atmospheric night-forest SVG map with 4 story stations (0 to 3 points to win) moving right-to-left:
+  1. **Opening, Barn & Tool Shed** – Station 1 (Start, 0 pts)
+  2. **The Feast & Turning Point** – Station 2 (+1 pt)
+  3. **Shema Prayer & Ending** – Station 3 (+2 pts)
+  4. **Victory – Escaped to Freedom!** – Station 4 (+3 pts)
 - **Two-Team Race:** Two teams (Team A and Team B) compete along the trail with animated hopping tokens, progress bars, and turn indicators.
-- **3 Differentiated Difficulty Levels (36 Questions Total):**
-  - 🟢 **Basic – Sheet Retrieval (+1 step):** 12 direct recall questions from the story and summary sheet (`easy`).
-  - 🟡 **Intermediate – Comprehension & Motifs (+2 steps):** 12 comprehension questions covering motifs, symbols, the recurring *return/courtship* root motif, irony, and allegory (`medium`).
-  - 🔴 **Bagrut Challenge – Answer Formulation (+3 steps):** 12 Bagrut-style questions requiring a textual example plus an explanation of meaning and critique (`bagrut`).
+- **2 Calm Difficulty Levels (18 Questions Total):**
+  - 🟢 **Basic – Sheet Retrieval (+1 point):** 9 direct recall questions from the story and summary sheet (`easy`).
+  - 🔵 **Bagrut Challenge – Motifs & Meaning (+2 points):** 9 Bagrut-style questions covering motifs, symbols, the recurring *return/courtship* root motif, and allegory (`bagrut`).
 - **Built-in Learning Scaffolds:** Every question card includes a toggleable **Hint** (guiding students where to look on their summary sheet) and a toggleable **Full Teacher Answer**.
 - **Teacher Control Panel:**
   - Rename both teams on the fly.
-  - Manually adjust team positions (`+1` / `-1`).
-  - Switch between **Full Track (12 steps with stepping stones)** for a full lesson and **Quick Track (4 steps, 1 per station)** for shorter sessions.
+  - Manually adjust team points (`+1` / `-1`).
   - Pick any specific question directly by topic or reset the question bank.
   - Start a new game at any time.
-- **Synthesized Audio & Celebration:** Built-in Web Audio API sound effects (with a mute toggle) and a Canvas confetti victory screen when a team reaches Station 5.
+- **Synthesized Audio & Celebration:** Built-in Web Audio API sound effects (with a mute toggle) and a Canvas confetti victory screen when a team reaches Station 4 (3 points).
 - **Zero Build Setup:** Pure HTML, CSS, and vanilla JavaScript — runs directly in any modern browser.
 
 ---
@@ -64,7 +61,7 @@ While a question card is open (the letter shortcuts also work when the keyboard 
 .
 ├── index.html      # Main RTL page structure, SVG forest backdrop, and modals
 ├── styles.css      # Dark-forest & gold high-contrast theme and animations
-├── questions.js    # Station definitions, difficulty config, and 36-question bank
+├── questions.js    # Station definitions, difficulty config, and 18-question bank
 ├── app.js          # Game engine, Bezier trail geometry, Web Audio SFX, confetti
 ├── README.md       # Project documentation
 └── .gitignore      # Git ignore rules
@@ -74,7 +71,7 @@ While a question card is open (the letter shortcuts also work when the keyboard 
 
 ## Customizing Questions
 
-To edit or add questions, modify the `questionsBank` object (`easy`, `medium`, `bagrut`) in `questions.js`. Each question object follows this structure:
+To edit or add questions, modify the `questionsBank` object (`easy`, `bagrut`) in `questions.js`. Each question object follows this structure:
 
 ```js
 {

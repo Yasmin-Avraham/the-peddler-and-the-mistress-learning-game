@@ -6,7 +6,7 @@
   "use strict";
 
   // --------------------------------------------------------------------------
-  // אייקוני SVG ברורים לכל אחת מ-5 התחנות
+  // אייקוני SVG ברורים לכל אחת מ-4 התחנות
   // --------------------------------------------------------------------------
   const STATION_ICONS = {
     storm: `
@@ -47,20 +47,18 @@
       </svg>`
   };
 
-  // קואורדינטות 5 התחנות באחוזים (מימין לשמאל – RTL!)
+  // קואורדינטות 4 התחנות באחוזים (מימין לשמאל – RTL!)
   const STATION_ANCHORS = [
-    { x: 89, y: 57, labelPos: "below" },
-    { x: 69.5, y: 37, labelPos: "above" },
-    { x: 50, y: 58, labelPos: "below" },
-    { x: 30.5, y: 37, labelPos: "above" },
-    { x: 11, y: 55, labelPos: "below" }
+    { x: 86, y: 56, labelPos: "below" },
+    { x: 62, y: 36, labelPos: "above" },
+    { x: 38, y: 57, labelPos: "below" },
+    { x: 14, y: 42, labelPos: "below" }
   ];
 
   // --------------------------------------------------------------------------
-  // מצב המשחק (State)
+  // מצב המשחק (State) – מסלול קצר וממוקד: 4 תחנות (0–3 נקודות)
   // --------------------------------------------------------------------------
   const state = {
-    mode: "full", // "full" = 12 צעדים (עם אבני דרך), "short" = 4 צעדים (תחנה בכל צעד)
     activeTeam: "A", // "A" | "B"
     soundEnabled: true,
     isAnimating: false,
@@ -70,9 +68,9 @@
       B: { name: "קבוצה ב'", pos: 0, correctCount: 0 }
     },
     usedQuestionIds: new Set(),
-    lastQuestionIdByLevel: { green: null, yellow: null, red: null },
+    lastQuestionIdByLevel: { green: null, blue: null },
     currentQuestion: null,
-    nodes: [] // רשימת הקואורדינטות (x%, y%) של כל צעד על השביל
+    nodes: [] // רשימת הקואורדינטות (x%, y%) של כל תחנה על השביל
   };
 
   // --------------------------------------------------------------------------
@@ -83,7 +81,6 @@
     trailShadow: document.getElementById("trailShadow"),
     trailBase: document.getElementById("trailBase"),
     trailDash: document.getElementById("trailDash"),
-    waypointsLayer: document.getElementById("waypointsLayer"),
     stationsLayer: document.getElementById("stationsLayer"),
     tokenA: document.getElementById("tokenA"),
     tokenB: document.getElementById("tokenB"),
@@ -116,11 +113,9 @@
     progressB: document.getElementById("progressB"),
 
     btnGreen: document.getElementById("btnGreen"),
-    btnYellow: document.getElementById("btnYellow"),
-    btnRed: document.getElementById("btnRed"),
+    btnBlue: document.getElementById("btnBlue"),
     countGreen: document.getElementById("countGreen"),
-    countYellow: document.getElementById("countYellow"),
-    countRed: document.getElementById("countRed"),
+    countBlue: document.getElementById("countBlue"),
 
     questionModal: document.getElementById("questionModal"),
     qAccentBar: document.getElementById("qAccentBar"),
@@ -150,8 +145,6 @@
     incB: document.getElementById("incB"),
     manualPosA: document.getElementById("manualPosA"),
     manualPosB: document.getElementById("manualPosB"),
-    modeFullBtn: document.getElementById("modeFullBtn"),
-    modeShortBtn: document.getElementById("modeShortBtn"),
     resetQuestionsBtn: document.getElementById("resetQuestionsBtn"),
     questionPickerList: document.getElementById("questionPickerList"),
     resetGameBtn: document.getElementById("resetGameBtn"),
@@ -231,43 +224,28 @@
   };
 
   // --------------------------------------------------------------------------
-  // חישוב המסלול המפותל ביער (עקומות בזייה משותפות ל-SVG ולסמנים)
+  // חישוב המסלול המפותל ביער (4 תחנות: 0 עד 3 נקודות)
   // --------------------------------------------------------------------------
   function getMaxStep() {
-    return state.mode === "full" ? 12 : 4;
+    return STATIONS.length - 1;
   }
 
   function getStationStep(station) {
-    return state.mode === "full" ? station.stepFull : station.stepShort;
-  }
-
-  function evalCubicBezier(p0, p1, p2, p3, t) {
-    const u = 1 - t;
-    const tt = t * t;
-    const uu = u * u;
-    const uuu = uu * u;
-    const ttt = tt * t;
-    return {
-      x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
-      y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y
-    };
+    return station.stepShort;
   }
 
   function buildTrackGeometry() {
     const svgW = 1200;
     const svgH = 470;
-    const segments = [];
     let pathD = `M ${(STATION_ANCHORS[0].x / 100) * svgW} ${(STATION_ANCHORS[0].y / 100) * svgH}`;
 
     for (let i = 0; i < STATION_ANCHORS.length - 1; i++) {
       const a = STATION_ANCHORS[i];
       const b = STATION_ANCHORS[i + 1];
       const dx = (b.x - a.x) * 0.45;
-      const p0 = { x: a.x, y: a.y };
       const p1 = { x: a.x + dx, y: a.y };
       const p2 = { x: b.x - dx, y: b.y };
       const p3 = { x: b.x, y: b.y };
-      segments.push({ p0, p1, p2, p3 });
 
       pathD += ` C ${(p1.x / 100) * svgW} ${(p1.y / 100) * svgH}, ${(p2.x / 100) * svgW} ${(p2.y / 100) * svgH}, ${(p3.x / 100) * svgW} ${(p3.y / 100) * svgH}`;
     }
@@ -276,43 +254,16 @@
     dom.trailBase.setAttribute("d", pathD);
     dom.trailDash.setAttribute("d", pathD);
 
-    // בניית רשימת הצעדים לפי מצב המסלול
-    const nodes = [];
-    if (state.mode === "full") {
-      for (let i = 0; i < segments.length; i++) {
-        const seg = segments[i];
-        nodes.push({ x: seg.p0.x, y: seg.p0.y, isStation: true, stationIndex: i });
-        const wp1 = evalCubicBezier(seg.p0, seg.p1, seg.p2, seg.p3, 1 / 3);
-        const wp2 = evalCubicBezier(seg.p0, seg.p1, seg.p2, seg.p3, 2 / 3);
-        nodes.push({ x: wp1.x, y: wp1.y, isStation: false });
-        nodes.push({ x: wp2.x, y: wp2.y, isStation: false });
-      }
-      const last = STATION_ANCHORS[STATION_ANCHORS.length - 1];
-      nodes.push({ x: last.x, y: last.y, isStation: true, stationIndex: 4 });
-    } else {
-      STATION_ANCHORS.forEach((a, idx) => {
-        nodes.push({ x: a.x, y: a.y, isStation: true, stationIndex: idx });
-      });
-    }
-
-    state.nodes = nodes;
+    state.nodes = STATION_ANCHORS.map((a, idx) => ({
+      x: a.x,
+      y: a.y,
+      isStation: true,
+      stationIndex: idx
+    }));
   }
 
   function renderMapElements() {
-    // אבני דרך (רק במסלול המלא)
-    dom.waypointsLayer.innerHTML = "";
-    state.nodes.forEach((node, idx) => {
-      if (!node.isStation) {
-        const wp = document.createElement("div");
-        wp.className = "waypoint-dot";
-        wp.style.left = `${node.x}%`;
-        wp.style.top = `${node.y}%`;
-        wp.textContent = idx;
-        dom.waypointsLayer.appendChild(wp);
-      }
-    });
-
-    // 5 התחנות הראשיות
+    // 4 התחנות הראשיות
     dom.stationsLayer.innerHTML = "";
     STATIONS.forEach((station, idx) => {
       const anchor = STATION_ANCHORS[idx];
@@ -320,7 +271,7 @@
       btn.type = "button";
       btn.className = "station-node";
       if (anchor.labelPos === "above") btn.classList.add("label-above");
-      if (station.id === 5) btn.classList.add("station-final");
+      if (station.id === STATIONS.length) btn.classList.add("station-final");
       btn.dataset.stationId = station.id;
       btn.style.left = `${anchor.x}%`;
       btn.style.top = `${anchor.y}%`;
@@ -463,9 +414,8 @@
 
     // ספירת שאלות נותרות
     const gLeft = getUnusedByLevel("green").length;
-    const yLeft = getUnusedByLevel("yellow").length;
-    const rLeft = getUnusedByLevel("red").length;
-    const totalLeft = gLeft + yLeft + rLeft;
+    const bLeft = getUnusedByLevel("blue").length;
+    const totalLeft = gLeft + bLeft;
 
     const formatCount = (n) => (n === 1 ? "שאלה 1" : `${n} שאלות`);
 
@@ -474,14 +424,11 @@
       dom.totalQuestionsCount.textContent = QUESTIONS_BANK.length;
     }
     dom.countGreen.textContent = gLeft > 0 ? formatCount(gLeft) : "רענן מאגר ↻";
-    dom.countYellow.textContent = yLeft > 0 ? formatCount(yLeft) : "רענן מאגר ↻";
-    dom.countRed.textContent = rLeft > 0 ? formatCount(rLeft) : "רענן מאגר ↻";
+    dom.countBlue.textContent = bLeft > 0 ? formatCount(bLeft) : "רענן מאגר ↻";
 
     // כלי ניהול למורה
     dom.manualPosA.textContent = teamA.pos;
     dom.manualPosB.textContent = teamB.pos;
-    dom.modeFullBtn.classList.toggle("active", state.mode === "full");
-    dom.modeShortBtn.classList.toggle("active", state.mode === "short");
 
     // עדכון מיקום סמנים
     updateTokensPosition();
@@ -561,8 +508,8 @@
       dom.answerContent.appendChild(li);
     });
 
-    const stepWord = diff.steps === 1 ? "צעד אחד" : `${diff.steps} צעדים`;
-    dom.correctAdvanceText.textContent = `ענו נכון – קדם את ${team.name} (+${stepWord})`;
+    const pointWord = diff.steps === 1 ? "נקודה אחת" : `${diff.steps} נקודות`;
+    dom.correctAdvanceText.textContent = `ענו נכון – קדם את ${team.name} (+${pointWord})`;
 
     dom.questionModal.hidden = false;
     SFX.openCard();
@@ -595,7 +542,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // התקדמות מונפשת צעד-אחר-צעד על המפה + בדיקת ניצחון בתחנה 5
+  // התקדמות מונפשת תחנה-אחר-תחנה על המפה + בדיקת ניצחון בתחנה 4 (3 נקודות)
   // --------------------------------------------------------------------------
   async function advanceActiveTeam(stepsToMove) {
     const teamKey = state.activeTeam;
@@ -606,12 +553,12 @@
     state.isAnimating = true;
     team.correctCount += 1;
 
-    const stepLabel = stepsToMove === 1 ? "+1 צעד" : `+${stepsToMove} צעדים`;
-    showToast(`כל הכבוד ${team.name}! ${stepLabel} קדימה ✨`);
+    const pointLabel = stepsToMove === 1 ? "+1 נקודה" : `+${stepsToMove} נקודות`;
+    showToast(`כל הכבוד ${team.name}! ${pointLabel} קדימה ✨`);
 
     for (let i = 0; i < stepsToMove; i++) {
       if (team.pos >= maxStep) break;
-      team.pos += 1;
+      team.pos = Math.min(maxStep, team.pos + 1);
 
       tokenEl.classList.remove("hopping");
       // הפעלה מחדש של אנימציית הקפיצה
@@ -633,7 +580,7 @@
     tokenEl.classList.remove("hopping");
     state.isAnimating = false;
 
-    // בדיקת ניצחון: הגעה לתחנה 5!
+    // בדיקת ניצחון: הגעה לתחנה 4 (3 נקודות)!
     if (team.pos >= maxStep) {
       state.winner = teamKey;
       updateUI();
@@ -719,28 +666,6 @@
     }
   }
 
-  function switchTrackMode(newMode) {
-    if (state.mode === newMode) return;
-    const oldMax = getMaxStep();
-    state.mode = newMode;
-    const newMax = getMaxStep();
-
-    // המרה יחסית של מיקום הקבוצות כדי לא לאבד התקדמות באמצע שיעור
-    ["A", "B"].forEach((k) => {
-      const ratio = state.teams[k].pos / oldMax;
-      state.teams[k].pos = Math.min(newMax, Math.round(ratio * newMax));
-    });
-
-    buildTrackGeometry();
-    renderMapElements();
-    updateUI();
-    showToast(
-      newMode === "full"
-        ? "עברתם למסלול מלא (12 צעדים)"
-        : "עברתם למסלול מהיר (5 תחנות)"
-    );
-  }
-
   function resetGame() {
     stopConfetti();
     state.winner = null;
@@ -750,7 +675,7 @@
     state.teams.B.pos = 0;
     state.teams.B.correctCount = 0;
     state.usedQuestionIds.clear();
-    state.lastQuestionIdByLevel = { green: null, yellow: null, red: null };
+    state.lastQuestionIdByLevel = { green: null, blue: null };
     state.currentQuestion = null;
 
     dom.victoryOverlay.hidden = true;
@@ -783,7 +708,7 @@
         return `
           <div class="victory-stat ${isWin ? "winner" : ""}">
             <strong>${isWin ? "🏆 " : ""}${t.name}</strong>
-            <span>תחנה ${st.id} (${t.pos}/${maxStep} צעדים) • ${t.correctCount} תשובות נכונות</span>
+            <span>תחנה ${st.id} (${t.pos}/${maxStep} נקודות) • ${t.correctCount} תשובות נכונות</span>
           </div>
         `;
       })
@@ -883,10 +808,9 @@
   // חיבור אירועים (Event Listeners)
   // --------------------------------------------------------------------------
   function bindEvents() {
-    // 3 כפתורי רמות הקושי
+    // 2 כפתורי רמות הקושי (ירוק וכחול)
     dom.btnGreen.addEventListener("click", () => openQuestionByLevel("green"));
-    dom.btnYellow.addEventListener("click", () => openQuestionByLevel("yellow"));
-    dom.btnRed.addEventListener("click", () => openQuestionByLevel("red"));
+    dom.btnBlue.addEventListener("click", () => openQuestionByLevel("blue"));
 
     // החלפת תור ידנית מבאנר התור (או פתיחה מחדש של חגיגת הניצחון)
     dom.turnBanner.addEventListener("click", () => {
@@ -957,12 +881,9 @@
     dom.decB.addEventListener("click", () => adjustTeamPos("B", -1));
     dom.incB.addEventListener("click", () => adjustTeamPos("B", 1));
 
-    dom.modeFullBtn.addEventListener("click", () => switchTrackMode("full"));
-    dom.modeShortBtn.addEventListener("click", () => switchTrackMode("short"));
-
     dom.resetQuestionsBtn.addEventListener("click", () => {
       state.usedQuestionIds.clear();
-      state.lastQuestionIdByLevel = { green: null, yellow: null, red: null };
+      state.lastQuestionIdByLevel = { green: null, blue: null };
       renderQuestionPicker();
       updateUI();
       showToast(`כל ${QUESTIONS_BANK.length} השאלות אופסו וזמינות שוב!`);
