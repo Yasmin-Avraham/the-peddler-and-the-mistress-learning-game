@@ -30,6 +30,13 @@
         <path d="M44 16H55L53.5 26C53 29.8 50.8 32 49.5 32C48.2 32 46 29.8 45.5 26L44 16Z" fill="rgba(239,68,68,0.65)" stroke="#ffe58f" stroke-width="2.5" stroke-linejoin="round"/>
         <path d="M49.5 32V46M44.5 46H54.5" stroke="#ffe58f" stroke-width="2.6" stroke-linecap="round"/>
       </svg>`,
+    dream: `
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path d="M39 14C31.5 15.2 26 21.7 26 29.5C26 38 32.8 44.8 41.3 44.8C44.9 44.8 48.2 43.5 50.8 41.4C48.3 47.4 42.3 51.6 35.3 51.6C26 51.6 18.5 44.1 18.5 34.8C18.5 25.5 26 18 35.3 18C36.6 18 37.8 18.1 39 18.4V14Z" fill="rgba(191,219,254,0.28)" stroke="#93c5fd" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M16 20L17.6 24.4L22 26L17.6 27.6L16 32L14.4 27.6L10 26L14.4 24.4L16 20Z" fill="#fde68a"/>
+        <circle cx="47" cy="22" r="2.6" fill="#fde68a"/>
+        <circle cx="42" cy="31" r="1.8" fill="#bfdbfe"/>
+      </svg>`,
     danger: `
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
         <path d="M8 32C14 21 22.5 16 32 16C41.5 16 50 21 56 32C50 43 41.5 48 32 48C22.5 48 14 43 8 32Z" fill="rgba(239,68,68,0.18)" stroke="#fca5a5" stroke-width="3" stroke-linejoin="round"/>
@@ -115,6 +122,7 @@
 
     btnGreen: document.getElementById("btnGreen"),
     btnBlue: document.getElementById("btnBlue"),
+    difficultyHeading: document.getElementById("difficultyHeading"),
     countGreen: document.getElementById("countGreen"),
     countBlue: document.getElementById("countBlue"),
 
@@ -367,6 +375,15 @@
     );
   }
 
+  function getUnusedByLevelAndStation(level, stationId) {
+    return QUESTIONS_BANK.filter(
+      (q) =>
+        q.level === level &&
+        q.stationId === stationId &&
+        !state.usedQuestionIds.has(q.id)
+    );
+  }
+
   function updateUI() {
     const maxStep = getMaxStep();
     const teamA = state.teams.A;
@@ -413,19 +430,32 @@
     dom.progressA.style.width = `${Math.min(100, (teamA.pos / maxStep) * 100)}%`;
     dom.progressB.style.width = `${Math.min(100, (teamB.pos / maxStep) * 100)}%`;
 
-    // ספירת שאלות נותרות
-    const gLeft = getUnusedByLevel("green").length;
-    const bLeft = getUnusedByLevel("blue").length;
-    const totalLeft = gLeft + bLeft;
+    // ספירת שאלות נותרות (לפי התחנה הנוכחית של הקבוצה הפעילה + סה"כ במאגר)
+    const activeTeamObj = state.teams[state.activeTeam];
+    const activeStation = getStationForStep(activeTeamObj.pos);
+    const gLeftAll = getUnusedByLevel("green").length;
+    const bLeftAll = getUnusedByLevel("blue").length;
+    const gLeftStation = getUnusedByLevelAndStation("green", activeStation.id).length;
+    const bLeftStation = getUnusedByLevelAndStation("blue", activeStation.id).length;
+    const totalLeft = gLeftAll + bLeftAll;
 
     const formatCount = (n) => (n === 1 ? "שאלה 1" : `${n} שאלות`);
+    const formatLevelBadge = (stationLeft, allLeft) => {
+      if (stationLeft > 0) return `תחנה ${activeStation.id}: ${formatCount(stationLeft)}`;
+      if (allLeft > 0) return `תחנה אחרת: ${formatCount(allLeft)}`;
+      return "רענן מאגר ↻";
+    };
+
+    if (dom.difficultyHeading) {
+      dom.difficultyHeading.textContent = `בחירת שאלה עבור ${activeTeamObj.name} (תחנה ${activeStation.id}: ${activeStation.title}):`;
+    }
 
     dom.remainingTotal.textContent = totalLeft;
     if (dom.totalQuestionsCount) {
       dom.totalQuestionsCount.textContent = QUESTIONS_BANK.length;
     }
-    dom.countGreen.textContent = gLeft > 0 ? formatCount(gLeft) : "רענן מאגר ↻";
-    dom.countBlue.textContent = bLeft > 0 ? formatCount(bLeft) : "רענן מאגר ↻";
+    dom.countGreen.textContent = formatLevelBadge(gLeftStation, gLeftAll);
+    dom.countBlue.textContent = formatLevelBadge(bLeftStation, bLeftAll);
 
     // כלי ניהול למורה
     dom.manualPosA.textContent = teamA.pos;
@@ -454,13 +484,27 @@
   function openQuestionByLevel(level) {
     if (state.isAnimating) return;
 
-    let pool = getUnusedByLevel(level);
+    const activeTeam = state.teams[state.activeTeam];
+    const currentStation = getStationForStep(activeTeam.pos);
+    const currentStationId = currentStation.id;
+
+    // 1) עדיפות ראשונה: שאלה פנויה מהתחנה הנוכחית ומאותה רמת קושי
+    let pool = getUnusedByLevelAndStation(level, currentStationId);
+
+    // 2) Fallback: אם אזלו השאלות בתחנה הנוכחית, שולפים שאלה פנויה מאותה רמת קושי מתחנה אחרת
     if (pool.length === 0) {
-      // רענון אוטומטי של רמה שנגמרה כדי שהשיעור לא ייתקע
+      pool = getUnusedByLevel(level);
+    }
+
+    // 3) אם כל שאלות רמת הקושי בכל התחנות נשאלו – איפוס אוטומטי של המאגר לאותה רמה
+    if (pool.length === 0) {
       QUESTIONS_BANK.filter((q) => q.level === level).forEach((q) => {
         state.usedQuestionIds.delete(q.id);
       });
-      pool = getUnusedByLevel(level);
+      pool = getUnusedByLevelAndStation(level, currentStationId);
+      if (pool.length === 0) {
+        pool = getUnusedByLevel(level);
+      }
       showToast(`מאגר השאלות (${DIFFICULTIES[level].shortLabel}) אופס ורוענן!`);
     }
 
@@ -487,8 +531,13 @@
     dom.qLevelBadge.textContent = `${diff.label} • ${diff.stepText}`;
     dom.qLevelBadge.className = `q-level-badge level-${question.level}`;
 
-    dom.qTopicBadge.textContent = question.topic || "";
-    dom.qTopicBadge.hidden = !question.topic;
+    const topicLabel = question.stationId
+      ? question.topic
+        ? `תחנה ${question.stationId} • ${question.topic}`
+        : `תחנה ${question.stationId}`
+      : question.topic || "";
+    dom.qTopicBadge.textContent = topicLabel;
+    dom.qTopicBadge.hidden = !topicLabel;
     dom.qText.textContent = question.question;
 
     // איפוס רמז ותשובה
@@ -627,9 +676,10 @@
 
       const title = document.createElement("span");
       title.className = "picker-title";
+      const stationPrefix = q.stationId ? `[תחנה ${q.stationId}] ` : "";
       title.textContent = q.topic
-        ? `${index + 1}. ${q.topic}: ${q.question}`
-        : `${index + 1}. ${q.question}`;
+        ? `${index + 1}. ${stationPrefix}${q.topic}: ${q.question}`
+        : `${index + 1}. ${stationPrefix}${q.question}`;
 
       const status = document.createElement("span");
       status.className = "picker-status";

@@ -17,9 +17,10 @@ Link: https://yasmin-avraham.github.io/the-peddler-and-the-mistress-learning-gam
   4. **Shema Prayer & Salvation** – Station 4 (+3 pts)
   5. **Victory – Escaped to Freedom!** – Station 5 (+4 pts)
 - **Two-Team Race:** Two teams (Team A and Team B) compete along the trail with animated hopping tokens, progress bars, and turn indicators.
-- **2 Calm Difficulty Levels (18 Questions Total):**
-  - 🟢 **Basic – Sheet Retrieval (+1 point):** 9 direct recall questions from the story and summary sheet (`easy`).
-  - 🔵 **Bagrut Challenge – Motifs & Meaning (+2 points):** 9 Bagrut-style questions covering motifs, symbols, the recurring *return/courtship* root motif, and allegory (`bagrut`).
+- **2 Calm Difficulty Levels with Station-Specific Questions (24 Questions Total – 3 Green & 3 Blue per Station 1–4):**
+  - 🟢 **Basic – Sheet Retrieval (+1 point):** 12 direct recall questions from the story and summary sheet (`easy`).
+  - 🔵 **Bagrut Challenge – Motifs & Meaning (+2 points):** 12 Bagrut-style questions covering motifs, symbols, dreams, the recurring *return/courtship* root motif, and allegory (`bagrut`).
+  - Questions are automatically matched to the active team's current station (`stationId`), with automatic fallback to another station of the same difficulty if a station's pool is exhausted.
 - **Built-in Learning Scaffolds:** Every question card includes a toggleable **Hint** (guiding students where to look on their summary sheet) and a toggleable **Full Teacher Answer**.
 - **Teacher Control Panel:**
   - Rename both teams on the fly.
@@ -62,7 +63,7 @@ While a question card is open (the letter shortcuts also work when the keyboard 
 .
 ├── index.html      # Main RTL page structure, SVG forest backdrop, and modals
 ├── styles.css      # Dark-forest & gold high-contrast theme and animations
-├── questions.js    # Station definitions, difficulty config, and 18-question bank
+├── questions.js    # Station definitions, difficulty config, and 24 station-mapped questions
 ├── app.js          # Game engine, Bezier trail geometry, Web Audio SFX, confetti
 ├── README.md       # Project documentation
 └── .gitignore      # Git ignore rules
@@ -72,10 +73,14 @@ While a question card is open (the letter shortcuts also work when the keyboard 
 
 ## Customizing Questions
 
-To edit or add questions, modify the `questionsBank` object (`easy`, `bagrut`) in `questions.js`. Each question object follows this structure:
+To edit or add questions, modify the `QUESTIONS_BANK` array in `questions.js`. Each question object follows this structure:
 
 ```js
 {
+  id: "s1_g4",
+  stationId: 1, // 1..4
+  level: "green", // "green" | "blue"
+  difficulty: "easy", // "easy" | "bagrut"
   topic: "נושא השאלה",
   question: "נוסח השאלה?",
   answer: "התשובה המלאה למורה.",

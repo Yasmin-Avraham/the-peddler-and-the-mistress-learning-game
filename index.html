@@ -50,7 +50,7 @@
       <div class="top-actions">
         <div class="bank-pill" id="bankCounter" title="שאלות פנויות במאגר">
           <span class="bank-pill-icon">📜</span>
-          <span>שאלות: <strong id="remainingTotal">18</strong>/<span id="totalQuestionsCount">18</span></span>
+          <span>שאלות: <strong id="remainingTotal">24</strong>/<span id="totalQuestionsCount">24</span></span>
         </div>
         <button type="button" class="icon-btn" id="soundToggleBtn" aria-label="הפעלה או השתקת צלילים" title="צלילים">
           <span id="soundIcon">🔊</span>
@@ -169,7 +169,7 @@
           <span class="station-info-badge" id="stationInfoBadge">תחנה 1</span>
           <strong id="stationInfoTitle">האקספוזיציה, הרפת ומחסן הכלים</strong>
           <span class="station-info-sep">•</span>
-          <span id="stationInfoDesc">יוסף מגיע לבית ביער בליל סערה, מוכר סכין ולן ברפת ובמחסן.</span>
+          <span id="stationInfoDesc">יוסף מגיע לבית ביער בליל סערה, מוכר סכין ציידים ולן ברפת ובחדר הכלים הישנים.</span>
         </div>
       </div>
     </main>
@@ -194,12 +194,12 @@
 
       <!-- 2 כפתורי רמות קושי רגועים ובולטים (ירוק וכחול) -->
       <div class="difficulty-panel">
-        <div class="difficulty-heading">בחירת רמת שאלה לתלמיד שעונה:</div>
+        <div class="difficulty-heading" id="difficultyHeading">בחירת שאלה לתחנה הנוכחית:</div>
         <div class="difficulty-buttons">
           <button type="button" class="diff-btn diff-green" data-level="green" id="btnGreen">
             <span class="diff-top">
               <span class="diff-steps">+1 נקודה</span>
-              <span class="diff-count" id="countGreen">9 שאלות</span>
+              <span class="diff-count" id="countGreen">תחנה 1: 3 שאלות</span>
             </span>
             <span class="diff-title">שליפה מהדף – בסיס</span>
             <span class="diff-sub">שאלה ישירה מהסיפור ומדף הסיכום</span>
@@ -208,7 +208,7 @@
           <button type="button" class="diff-btn diff-blue" data-level="blue" id="btnBlue">
             <span class="diff-top">
               <span class="diff-steps">+2 נקודות</span>
-              <span class="diff-count" id="countBlue">9 שאלות</span>
+              <span class="diff-count" id="countBlue">תחנה 1: 3 שאלות</span>
             </span>
             <span class="diff-title">אתגר בגרות – מוטיבים ומשמעות</span>
             <span class="diff-sub">מוטיבים, אלגוריה ומשמעות הסיפור</span>
@@ -327,7 +327,7 @@
           </div>
         </div>
 
-        <!-- בחירה ישירה ממאגר 18 השאלות -->
+        <!-- בחירה ישירה ממאגר 24 השאלות -->
         <div class="teacher-section">
           <div class="section-row-between">
             <h3>מאגר השאלות (בחירה ישירה לפי נושא)</h3>
@@ -354,7 +354,7 @@
       <div class="victory-crown" aria-hidden="true">🏆✨</div>
       <div class="victory-kicker">הגעתם לתחנה 5 – ניצחון – יצאתם לחופשי!</div>
       <h2 class="victory-title" id="victoryTitle">קבוצה א' ברחה מהיער של הלני!</h2>
-      <p class="victory-quote">"יוסף חוזר לעבודתו כרוכל — פיצחתם את הסיפור!"</p>
+      <p class="victory-quote">"כל הכבוד! פיצחתם את הסיפור והשלמתם את המסלול!"</p>
 
       <div class="victory-summary" id="victorySummary"></div>
 
